@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>3DMM / Blendshape / Talking Head 中文 Markdown 教程</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item active" >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">3DMM / Blendshape / Talking Head 中文 Markdown 教程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 1：全景概览与路线图</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 2：数学与几何基础 (The Engine Room)</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 3: 3D 人脸与 3DMM 基础</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 4: 3DMM 参数化细节：解构数字人脸](chapter4.md)</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 5] 人脸检测、关键点与跟踪</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 6：相机模型与头部姿态估计](chapter6.md)</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 7: 3DMM 拟合（经典优化路线）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 8: 3DMM 拟合（深度学习路线）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 9: 纹理、光照与可微渲染</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 10：Blendshape 系统基础与资产制作</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 11: Blendshape 求解与面部驱动</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 12：语音驱动口型 (Audio-driven Lip Sync)</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 13：图像到视频的 Talking Head 方法</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 14] 神经渲染头像 (NeRF / 3D Gaussian / Hybrid)</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 15: 数据集、评测指标与工程化部署</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 16: 进阶专题与前沿趋势</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="3dmm-blendshape-talking-head-markdown">3DMM / Blendshape / Talking Head 中文 Markdown 教程</h1>
+<p>本教程面向“从零到可用系统”的学习与实现：覆盖 <strong>3D Morphable Model（3DMM）</strong>、<strong>Blendshape 面部动画系统</strong>、以及 <strong>Talking Head（说话头）生成/驱动</strong> 的经典方法与神经方法。<br />
+文件组织：<code>index.md</code> + <code>chapter1.md</code> ~ <code>chapter16.md</code>（共 16 章）。</p>
+<hr />
+<h2 id="_1">阅读与实践建议</h2>
+<ul>
+<li><strong>想快速跑通一个可控头像 Demo</strong>：建议按顺序阅读 <strong>第 1 → 7 → 9 → 10 → 11 → 12 → 15</strong> 章。</li>
+<li><strong>更偏研究/论文复现</strong>：重点 <strong>第 8、13、14、16</strong> 章，并回查 <strong>第 2、6、9</strong> 章的基础。</li>
+<li><strong>更偏动画制作/资产管线</strong>：重点 <strong>第 10、11、15</strong> 章。</li>
+</ul>
+<hr />
+<h2 id="16">章节目录（16 章）</h2>
+<blockquote>
+<p>下面是每章的“详细小节清单”。每章对应一个文件：<code>chapterX.md</code>。</p>
+</blockquote>
+<hr />
+<h2 id="chapter-1"><a href="chapter1.html">Chapter 1：全景概览与路线图</a></h2>
+<ul>
+<li>1.1 本教程覆盖什么：3DMM / Blendshape / Talking Head 的边界与交集  </li>
+<li>1.2 三类典型系统范式  </li>
+<li>参数驱动（3DMM / blendshape weights）  </li>
+<li>图像生成（2D warping / GAN / diffusion）  </li>
+<li>神经渲染（NeRF / 3DGS / hybrid）  </li>
+<li>1.3 端到端 Pipeline 总览：输入 → 拟合/驱动 → 渲染/生成 → 输出  </li>
+<li>1.4 关键术语速查：identity / expression / albedo / SH / viseme / FACS / retarget  </li>
+<li>1.5 你将实现的最小闭环 Demo（里程碑拆解）  </li>
+<li>1.6 常见坑预警：坐标系、尺度、光照、时序抖动、口型延迟  </li>
+<li>1.7 推荐学习顺序（按目标：实时/离线/研究/工程）  </li>
+<li>1.8 参考资料与开源生态地图（如何在后续章节使用）</li>
+</ul>
+<hr />
+<h2 id="chapter-2"><a href="chapter2.html">Chapter 2：数学与几何基础</a></h2>
+<ul>
+<li>2.1 向量/矩阵与坐标系：世界/相机/物体坐标  </li>
+<li>2.2 齐次坐标与变换链：T * R * S 的组合与含义  </li>
+<li>2.3 旋转表示：Euler / Axis-Angle / Quaternion / SO(3)  </li>
+<li>2.4 3D 网格基础：顶点、面、法线、UV、拓扑一致性  </li>
+<li>2.5 最小二乘与 SVD：拟合与降维的核心工具  </li>
+<li>2.6 PCA 与线性子空间：为什么 3DMM 可行  </li>
+<li>2.7 数值优化基础：梯度、Gauss-Newton、Levenberg–Marquardt  </li>
+<li>2.8 概率视角：高斯先验、MAP、正则化的意义  </li>
+<li>2.9 自动求导与可微图形：把渲染/投影“接进”训练与优化</li>
+</ul>
+<hr />
+<h2 id="chapter-33d-3dmm"><a href="chapter3.html">Chapter 3：3D 人脸与 3DMM 基础</a></h2>
+<ul>
+<li>3.1 人脸几何与表情运动简介（从“结构”理解参数）  </li>
+<li>3.2 3D 人脸数据的获取方式：扫描/多视角重建/模板配准  </li>
+<li>3.3 3DMM 的基本假设：可加性、线性子空间、独立性近似  </li>
+<li>3.4 代表性模型概览：BFM、FLAME、以及常见衍生  </li>
+<li>3.5 Correspondence（稠密对应）与模板统一：为什么拓扑很关键  </li>
+<li>3.6 Identity 与 Expression：身份与表情如何分解  </li>
+<li>3.7 3DMM 与 Blendshape：两种“表情表示”的关系与差异  </li>
+<li>3.8 本教程将使用的“参数定义约定”（后续全章统一口径）</li>
+</ul>
+<hr />
+<h2 id="chapter-43dmm"><a href="chapter4.html">Chapter 4：3DMM 参数化细节</a></h2>
+<ul>
+<li>4.1 形状参数（Identity coefficients）：维度、尺度与约束  </li>
+<li>4.2 表情参数（Expression coefficients）：PCA 表情 vs blendshape 表情  </li>
+<li>4.3 纹理/反照率参数：Texture PCA、Albedo 与“颜色”的区别  </li>
+<li>4.4 细节层：法线贴图/位移贴图/高频细节的表示方式  </li>
+<li>4.5 光照参数：环境光、方向光、球谐（SH）基础  </li>
+<li>4.6 材质与 BRDF：Lambert/Phong/微表面（用于理解渲染误差）  </li>
+<li>4.7 相机参数：内参/外参、弱透视/透视的取舍  </li>
+<li>4.8 先验与正则：为何需要“看起来像人”的约束  </li>
+<li>4.9 参数的可解释性：把“系数”变成“可控旋钮”  </li>
+<li>4.10 数值稳定与单位规范：尺度、归一化、梯度爆炸常见源头</li>
+</ul>
+<hr />
+<h2 id="chapter-5"><a href="chapter5.html">Chapter 5：人脸检测、关键点与跟踪</a></h2>
+<ul>
+<li>5.1 人脸检测：框选人脸与多脸场景处理  </li>
+<li>5.2 2D 关键点系统：68/106/468 等标准与差异  </li>
+<li>5.3 3D 关键点与深度线索：单目 3D landmark 的理解  </li>
+<li>5.4 时序跟踪：光流、Kalman、One-Euro Filter 的位置  </li>
+<li>5.5 关键点质量控制：遮挡、漂移、抖动、错误拓扑  </li>
+<li>5.6 关键点到网格的索引映射：工程落地的关键细节  </li>
+<li>5.7 人脸区域分割：眼口鼻区域与局部增强  </li>
+<li>5.8 实时 Pipeline：延迟预算、降采样、异步与缓存策略</li>
+</ul>
+<hr />
+<h2 id="chapter-6"><a href="chapter6.html">Chapter 6：相机模型与头部姿态估计</a></h2>
+<ul>
+<li>6.1 针孔相机与投影：从 3D 点到 2D 像素  </li>
+<li>6.2 畸变模型：径向/切向畸变与去畸变  </li>
+<li>6.3 PnP：用 2D-3D 对应求姿态（EPnP / RANSAC）  </li>
+<li>6.4 弱透视 vs 透视：何时能用“简化相机”  </li>
+<li>6.5 姿态平滑与漂移抑制：稳定性工程  </li>
+<li>6.6 视线与眼球：基本估计思路与常见误差  </li>
+<li>6.7 相机标定：内参、尺度、坐标系统一  </li>
+<li>6.8 OpenCV / OpenGL / Unity 坐标系对照表（避免左右/前后颠倒）</li>
+</ul>
+<hr />
+<h2 id="chapter-73dmm"><a href="chapter7.html">Chapter 7：3DMM 拟合（经典优化路线）</a></h2>
+<ul>
+<li>7.1 拟合问题的形式化：目标函数与未知量  </li>
+<li>7.2 仅 landmark 的粗拟合：姿态 + 尺度 + 平移  </li>
+<li>7.3 加入身份/表情：从“对齐”走向“重建”  </li>
+<li>7.4 加入像素/纹理误差：photometric alignment  </li>
+<li>7.5 光照估计：SH + albedo 的经典可解结构  </li>
+<li>7.6 优化器选择：GD / GN / LM 的差异与适用  </li>
+<li>7.7 多阶段拟合策略：pose → shape → expression → texture  </li>
+<li>7.8 鲁棒损失与遮挡处理：Huber/Cauchy/Mask  </li>
+<li>7.9 最小可用实现：从单张图拟合出可渲染参数  </li>
+<li>7.10 Debug 手册：渲染不对齐、法线反、参数发散、局部最优</li>
+</ul>
+<hr />
+<h2 id="chapter-83dmm"><a href="chapter8.html">Chapter 8：3DMM 拟合（深度学习路线）</a></h2>
+<ul>
+<li>8.1 直接回归 vs 迭代回归 vs analysis-by-synthesis  </li>
+<li>8.2 网络结构范式：Backbone + 多头（pose/shape/expr/light）  </li>
+<li>8.3 监督信号来源：合成数据、伪标签、弱监督  </li>
+<li>8.4 自监督损失：photometric / perceptual / landmark / identity  </li>
+<li>8.5 训练技巧：数据增强、domain randomization、正则策略  </li>
+<li>8.6 把优化“展开”：unrolled optimization 与可微求解器  </li>
+<li>8.7 视频时序一致：RNN/TCN/Transformer + 平滑约束  </li>
+<li>8.8 遮挡/表情夸张/多姿态鲁棒性  </li>
+<li>8.9 评估与可视化：参数分布、误差分解、失败样例分类  </li>
+<li>8.10 复现注意点：坐标系、渲染器差异、训练数据偏差</li>
+</ul>
+<hr />
+<h2 id="chapter-9"><a href="chapter9.html">Chapter 9：纹理、光照与可微渲染</a></h2>
+<ul>
+<li>9.1 渲染管线速览：Rasterization 与 Ray-based 思维差异  </li>
+<li>9.2 可微渲染的核心难点：可见性/离散采样/梯度近似  </li>
+<li>9.3 常见可微渲染工具形态与对比（能力与坑位）  </li>
+<li>9.4 UV 与纹理采样：过滤、边界、Mipmap 与伪影  </li>
+<li>9.5 法线与切线空间：细节贴图如何影响光照  </li>
+<li>9.6 光照：SH、环境贴图、IBL 的实用做法  </li>
+<li>9.7 颜色空间：sRGB vs linear、gamma、白平衡对拟合的影响  </li>
+<li>9.8 阴影/遮挡/自遮挡的处理策略（可微近似）  </li>
+<li>9.9 皮肤渲染要点：高光、粗糙度、次表面散射（概念到工程）  </li>
+<li>9.10 实战：用“拟合参数”稳定渲染出可控头像图像</li>
+</ul>
+<hr />
+<h2 id="chapter-10blendshape"><a href="chapter10.html">Chapter 10：Blendshape 系统基础与资产制作</a></h2>
+<ul>
+<li>10.1 Blendshape 的数学：delta shape + 线性混合  </li>
+<li>10.2 Blendshape vs 骨骼：何时用谁、如何混用  </li>
+<li>10.3 FACS 与动作单元（AU）：把表情拆成“肌肉动作”  </li>
+<li>10.4 Viseme：口型形状集与语音学对应  </li>
+<li>10.5 资产制作流程：雕刻/扫描/修型/拓扑一致/导出  </li>
+<li>10.6 工具链实践：Blender/Maya/ZBrush/Wrap 的典型职责  </li>
+<li>10.7 形状冲突与正交化：避免“笑+张嘴”崩坏  </li>
+<li>10.8 Corrective Shapes：组合修正与驱动条件  </li>
+<li>10.9 物理与美术约束：眼睑-眼球、牙齿穿插、嘴唇闭合  </li>
+<li>10.10 运行时格式与命名：FBX/glTF、shape key 规范、版本管理</li>
+</ul>
+<hr />
+<h2 id="chapter-11blendshape"><a href="chapter11.html">Chapter 11：Blendshape 求解与面部驱动</a></h2>
+<ul>
+<li>11.1 从观测到权重：问题定义与可解性  </li>
+<li>11.2 线性回归求解：landmark → weights 的基础做法  </li>
+<li>11.3 约束求解：非负、稀疏、范围限制（NNLS/Lasso）  </li>
+<li>11.4 时序稳定：EMA / Kalman / One-Euro 的对比与调参  </li>
+<li>11.5 基于 3DMM 的权重映射：让 3DMM 变成 blendshape 控制器  </li>
+<li>11.6 ARKit blendshape：系数集、命名、常见坑与适配策略  </li>
+<li>11.7 面捕采集与校准：neutral、范围标定、延迟对齐  </li>
+<li>11.8 眼动/眨眼驱动：特征提取、阈值、纠错  </li>
+<li>11.9 在线异常处理：漂移检测、重置、丢帧与补偿  </li>
+<li>11.10 实战：搭建一个实时 blendshape 驱动链路（输入→权重→渲染）</li>
+</ul>
+<hr />
+<h2 id="chapter-12audio-driven-lip-sync"><a href="chapter12.html">Chapter 12：语音驱动口型（Audio-driven Lip Sync）</a></h2>
+<ul>
+<li>12.1 语音到口型的难点：协同发音、同音异形、时延  </li>
+<li>12.2 表示选择：phoneme / viseme / blendshape 曲线  </li>
+<li>12.3 音频前端：VAD、mel-spectrogram、MFCC 与工程注意  </li>
+<li>12.4 强制对齐：对齐的意义、CTC 思路、文本缺失怎么办  </li>
+<li>12.5 端到端口型预测：RNN/TCN/Transformer 的常见结构  </li>
+<li>12.6 韵律与情绪：prosody 特征如何影响表情与嘴型  </li>
+<li>12.7 脸部协同：讲话不仅是嘴（眉、颊、下颌）  </li>
+<li>12.8 后处理：平滑、峰值保持、提前量（look-ahead）与延迟补偿  </li>
+<li>12.9 多语言与迁移：跨语言 viseme 映射与发音差异  </li>
+<li>12.10 实战：从音频生成 ARKit blendshape 动画曲线并驱动头像</li>
+</ul>
+<hr />
+<h2 id="chapter-13-talking-head"><a href="chapter13.html">Chapter 13：图像到视频的 Talking Head 方法</a></h2>
+<ul>
+<li>13.1 任务定义：单图/少图驱动、说话头的输入输出  </li>
+<li>13.2 驱动信号：pose、landmark、3DMM 参数、blendshape 权重  </li>
+<li>13.3 2D warping 系：光流、关键点变形、局部贴图  </li>
+<li>13.4 生成模型概览：GAN/扩散模型在 talking head 中的角色  </li>
+<li>13.5 口腔与牙齿：局部增强、inpainting、可控生成  </li>
+<li>13.6 身份保持：identity loss、特征一致、反走样  </li>
+<li>13.7 时序一致性：抖动抑制、跨帧约束、判别器策略  </li>
+<li>13.8 音画同步：常见指标与训练约束思路（概念+使用）  </li>
+<li>13.9 失败模式总结：极端姿态、遮挡、表情冲突、光照变化  </li>
+<li>13.10 实战：用 3DMM/landmark 驱动单图讲话头生成</li>
+</ul>
+<hr />
+<h2 id="chapter-14nerf-3d-gaussian-hybrid"><a href="chapter14.html">Chapter 14：神经渲染头像（NeRF / 3D Gaussian / Hybrid）</a></h2>
+<ul>
+<li>14.1 为什么要神经渲染：真实感、视角一致、细节表达  </li>
+<li>14.2 NeRF 基础：体渲染、采样、密度与颜色场  </li>
+<li>14.3 面部 NeRF 的关键：姿态条件、表情条件、canonical space  </li>
+<li>14.4 动态表示：deformation field、blendshape/3DMM 条件化  </li>
+<li>14.5 3D Gaussian Splatting（3DGS）概览：优势、代价与适用  </li>
+<li>14.6 混合方案：mesh + neural detail / 3DMM + neural renderer  </li>
+<li>14.7 数据与标定：多视角、同步、曝光、光照一致性  </li>
+<li>14.8 实时化：加速、蒸馏、LOD、分辨率策略  </li>
+<li>14.9 可编辑性：局部控制、属性解耦、可控渲染  </li>
+<li>14.10 实战：搭建一个可驱动（pose/expr/audio）的神经头像 Pipeline</li>
+</ul>
+<hr />
+<h2 id="chapter-15"><a href="chapter15.html">Chapter 15：数据集、评测指标与工程化部署</a></h2>
+<ul>
+<li>15.1 数据类型盘点：3D 扫描、视频、音频-视频、动作捕捉  </li>
+<li>15.2 数据采集规范：授权、隐私、可追溯与安全存储  </li>
+<li>15.3 重建/渲染指标：几何误差、PSNR/SSIM/LPIPS 等  </li>
+<li>15.4 时序指标：抖动、漂移、帧间一致性与延迟  </li>
+<li>15.5 音画同步评测：同步指标的含义与使用方式  </li>
+<li>15.6 用户评测：MOS、A/B test、主观真实感拆维度  </li>
+<li>15.7 工程结构：模块化、配置、可复现训练、日志与可视化  </li>
+<li>15.8 性能优化：Profiling、批处理、缓存、混合精度  </li>
+<li>15.9 部署路径：ONNX/TensorRT、移动端、Web、流式推理  </li>
+<li>15.10 风险与合规：水印、滥用防护、内容策略与免责声明</li>
+</ul>
+<hr />
+<h2 id="chapter-16"><a href="chapter16.html">Chapter 16：进阶专题与前沿趋势</a></h2>
+<ul>
+<li>16.1 从头到上半身：脖子、肩部、身体协同  </li>
+<li>16.2 多说话人：共享模型、个性化适配、少样本微调  </li>
+<li>16.3 风格化与卡通化：toon shader、可控风格迁移  </li>
+<li>16.4 表情迁移与重定向：不同拓扑/不同表情集的 retarget  </li>
+<li>16.5 跨域鲁棒：光照变化、压缩伪影、不同相机与肤色  </li>
+<li>16.6 交互系统集成：ASR→LLM→TTS→驱动→渲染 的接口设计  </li>
+<li>16.7 防伪与检测概览：深度伪造检测的基本思路与局限  </li>
+<li>16.8 伦理与法律：肖像权、同意、训练数据、可撤回与审计  </li>
+<li>16.9 研究前沿：3D foundation models、多模态、可控生成趋势  </li>
+<li>16.10 结语：继续学习路线（图形/动画/深度学习/系统工程）</li>
+</ul>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter1.html" class="nav-link next">Chapter 1：全景概览与路线图 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>[Chapter 14] 神经渲染头像 (NeRF / 3D Gaussian / Hybrid)</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">3DMM / Blendshape / Talking Head 中文 Markdown 教程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 1：全景概览与路线图</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 2：数学与几何基础 (The Engine Room)</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 3: 3D 人脸与 3DMM 基础</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 4: 3DMM 参数化细节：解构数字人脸](chapter4.md)</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 5] 人脸检测、关键点与跟踪</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 6：相机模型与头部姿态估计](chapter6.md)</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 7: 3DMM 拟合（经典优化路线）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 8: 3DMM 拟合（深度学习路线）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 9: 纹理、光照与可微渲染</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 10：Blendshape 系统基础与资产制作</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 11: Blendshape 求解与面部驱动</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 12：语音驱动口型 (Audio-driven Lip Sync)</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 13：图像到视频的 Talking Head 方法</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 14] 神经渲染头像 (NeRF / 3D Gaussian / Hybrid)</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 15: 数据集、评测指标与工程化部署</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 16: 进阶专题与前沿趋势</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="chapter-14-nerf-3d-gaussian-hybrid">[Chapter 14] 神经渲染头像 (NeRF / 3D Gaussian / Hybrid)</h1>
+<h2 id="141">14.1 开篇：跨越“恐怖谷”的最后一公里</h2>
+<p>在第 10-13 章中，我们使用 Mesh 和 Blendshape 实现了可控头像。然而，无论 Mesh 的拓扑多完美，贴图多精细，依然面临几个难以解决的<strong>固有缺陷</strong>：</p>
+<ol>
+<li><strong>复杂几何难以表达</strong>：头发的细碎几何、口腔内部的湿润感、半透明的皮肤散射，用多边形（Polygon）很难低成本模拟。</li>
+<li><strong>拓扑固化</strong>：为了动画方便，Mesh 拓扑通常是固定的。但这使得表现“嘴唇闭合时的粘连”、“皱纹的挤压与产生”变得生硬。</li>
+<li><strong>光照假象</strong>：传统的 Phong/PBR 渲染虽然不错，但很难捕捉真实人脸极其微妙的视角依赖光效（View-dependent effects），如眼球的反光流动、皮肤的次表面散射。</li>
+</ol>
+<p><strong>神经渲染（Neural Rendering）</strong> 的核心思想是：<strong>不要显式建模几何，而是通过神经网络“记忆”光线在空间中的行为，或者优化空间中离散点的属性。</strong></p>
+<p>本章我们将从基础 NeRF 讲到最新的 3D Gaussian Splatting (3DGS)，并重点攻克<strong>动态驱动（Animatable）</strong>这一难题。</p>
+<hr />
+<h2 id="142-nerf-dynamic-nerf">14.2 核心基础：从 NeRF 到 Dynamic NeRF</h2>
+<h3 id="1421-nerf">14.2.1 静态 NeRF 的数学直觉</h3>
+<p>NeRF (Neural Radiance Fields) 假设空间是一个充满“彩云”的体积。我们不通过顶点定义形状，而是定义一个函数 $F_\Theta$。</p>
+<p>$$
+F_\Theta(\mathbf{x}, \mathbf{d}) \rightarrow (\mathbf{c}, \sigma)
+$$</p>
+<ul>
+<li><strong>输入</strong>：空间坐标 $\mathbf{x}=(x,y,z)$，观察方向 $\mathbf{d}=(\theta, \phi)$。</li>
+<li><strong>输出</strong>：该点的 RGB 颜色 $\mathbf{c}$，体积密度（Density）$\sigma$。</li>
+<li><strong>网络</strong>：通常是一个 MLP（多层感知机）。</li>
+</ul>
+<p><strong>体积渲染方程（Volumetric Rendering Equation）</strong>：
+为了得到屏幕上一个像素的颜色 $C(\mathbf{r})$，我们沿相机射线 $\mathbf{r}(t) = \mathbf{o} + t\mathbf{d}$ 发射光线，并在射线上采样 $N$ 个点。</p>
+<p>$$
+\hat{C}(\mathbf{r}) = \sum_{i=1}^{N} T_i \cdot (1 - \exp(-\sigma_i \delta_i)) \cdot \mathbf{c}_i
+$$</p>
+<p>其中 $T_i$ 是<strong>透射率（Transmittance）</strong>，物理意义是“光线到达第 $i$ 个点之前没有被挡住的概率”。
+$$ T_i = \exp\left(-\sum_{j=1}^{i-1} \sigma_j \delta_j\right) $$</p>
+<blockquote>
+<p><strong>💡 Rule of Thumb</strong>：$\sigma$ 决定了几何（哪里有东西），$\mathbf{c}$ 决定了外观。如果你发现渲染结果像一团云雾没有硬边界，通常是因为 $\sigma$ 的预测不够尖锐，或者采样点不足。</p>
+</blockquote>
+<h3 id="1422-nerf">14.2.2 为什么静态 NeRF 动不起来？</h3>
+<p>如果直接把一个人说话的 5 分钟视频丢给 NeRF 训练，网络会感到困惑：同一个空间坐标 $(x,y,z)$，第 1 秒是嘴唇（红色，密度高），第 2 秒是口腔内部（黑色，密度低）。
+结果：网络输出这两个状态的“平均值”，得到一个模糊的、带有重影的脸。</p>
+<h3 id="1423-canonical-deformation">14.2.3 动态人脸的解法：Canonical + Deformation</h3>
+<p>为了让 NeRF 动起来，业界确立了 <strong>变形场（Deformation Field）</strong> 范式。</p>
+<p>我们假设存在一个<strong>标准空间（Canonical Space）</strong>，在这个空间里，人脸永远是<strong>闭嘴、正脸、无表情</strong>的状态（类似 3DMM 的 Mean Face）。</p>
+<p>渲染过程变为两步走：</p>
+<ol>
+<li><strong>反向变形（Backward Warping）</strong>：对于当前时刻 $t$ 的观察空间点 $\mathbf{x}_{obs}$，询问神经网络：“你在标准空间里对应哪个位置 $\mathbf{x}_{can}$？”</li>
+<li><strong>标准查询（Canonical Query）</strong>：去标准空间查询 $\mathbf{x}_{can}$ 的颜色和密度。</li>
+</ol>
+<p><strong>系统架构图</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="w">     </span><span class="p">[</span><span class="err">输入</span><span class="o">:</span><span class="w"> </span><span class="err">观察点</span><span class="w"> </span><span class="n">x_obs</span><span class="p">,</span><span class="w"> </span><span class="err">驱动信号</span><span class="p">(</span><span class="err">表情</span><span class="o">/</span><span class="err">姿态</span><span class="p">)]</span>
+<span class="w">                  </span><span class="o">|</span>
+<span class="w">                  </span><span class="n">v</span>
+<span class="w">        </span><span class="o">+-----------------------+</span>
+<span class="w">        </span><span class="o">|</span><span class="w"> </span><span class="n">Deformation</span><span class="w"> </span><span class="n">MLP</span><span class="w">       </span><span class="o">|</span><span class="w"> </span><span class="o">&lt;---</span><span class="w"> </span><span class="err">核心难点：学习</span><span class="w"> </span><span class="n">x_obs</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">x_can</span><span class="w"> </span><span class="err">的映射</span>
+<span class="w">        </span><span class="o">+-----------------------+</span>
+<span class="w">                  </span><span class="o">|</span>
+<span class="w">                  </span><span class="n">v</span><span class="w"> </span><span class="err">输出偏移量</span><span class="w"> </span><span class="n">delta_x</span>
+<span class="w">                  </span><span class="o">|</span>
+<span class="w">        </span><span class="p">[</span><span class="err">标准点</span><span class="w"> </span><span class="n">x_can</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x_obs</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">delta_x</span><span class="p">]</span>
+<span class="w">                  </span><span class="o">|</span>
+<span class="w">                  </span><span class="n">v</span>
+<span class="w">        </span><span class="o">+-----------------------+</span>
+<span class="w">        </span><span class="o">|</span><span class="w"> </span><span class="n">Canonical</span><span class="w"> </span><span class="n">NeRF</span><span class="w"> </span><span class="n">MLP</span><span class="w">    </span><span class="o">|</span><span class="w"> </span><span class="o">&lt;---</span><span class="w"> </span><span class="err">记忆人脸的细节纹理</span>
+<span class="w">        </span><span class="o">+-----------------------+</span>
+<span class="w">                  </span><span class="o">|</span>
+<span class="w">                  </span><span class="n">v</span>
+<span class="w">           </span><span class="p">[</span><span class="err">输出</span><span class="o">:</span><span class="w"> </span><span class="n">RGB</span><span class="p">,</span><span class="w"> </span><span class="n">Sigma</span><span class="p">]</span>
+</code></pre></div>
+
+<hr />
+<h2 id="143">14.3 驱动信号与变形场设计</h2>
+<p>如何控制这个 Deformation MLP？输入什么信号？</p>
+<h3 id="1431">14.3.1 驱动信号的选择</h3>
+<ol>
+<li><strong>3DMM 参数 (Shape, Exp, Pose)</strong>：<ul>
+<li>最常用。利用现成的 3DMM 拟合工具（如 Ch.7/8）提取每帧参数。</li>
+<li><strong>优点</strong>：语义明确，解耦好。</li>
+<li><strong>缺点</strong>：3DMM 无法表达皱纹、鼓腮等微小细节，如果只输入 3DMM 参数，NeRF 学不到这些高频动态。</li>
+</ul>
+</li>
+<li><strong>Latent Codes (Learnable Embedding)</strong>：<ul>
+<li>为训练集的每一帧分配一个可学习的向量。</li>
+<li><strong>优点</strong>：能记住所有细节。</li>
+<li><strong>缺点</strong>：无法驱动（Inference 时不知道新的一帧对应什么 Code）。</li>
+</ul>
+</li>
+<li><strong>音频特征 (Audio Features)</strong>：<ul>
+<li>用于 Audio-driven talking head。</li>
+<li>通常使用 DeepSpeech 或 HuBERT 提取特征作为条件输入。</li>
+</ul>
+</li>
+</ol>
+<h3 id="1432">14.3.2 刚性与非刚性变形</h3>
+<p>人脸运动包含两部分：</p>
+<ul>
+<li><strong>头部姿态（Head Pose）</strong>：刚性变换（旋转 $R$ + 平移 $T$）。</li>
+<li><strong>面部表情（Expression）</strong>：非刚性变形。</li>
+</ul>
+<p><strong>最佳实践流程</strong>：</p>
+<ol>
+<li><strong>射线变换</strong>：先根据头部姿态 $R, T$，将相机射线变换到<strong>头部局部坐标系</strong>（这一步解决了刚性运动）。</li>
+<li><strong>非刚性变形</strong>：在头部坐标系内，使用 MLP 预测表情引起的微小位移。</li>
+</ol>
+<blockquote>
+<p><strong>⚠️ 常见陷阱</strong>：不要试图用一个 MLP 同时学习头部的大幅度转动和嘴部的微小运动。网络很难同时拟合这两个不同量级的变化。<strong>“数学能做的事（刚性变换），不要让网络做。”</strong></p>
+</blockquote>
+<hr />
+<h2 id="144-3d-gaussian-splatting-3dgs">14.4 3D Gaussian Splatting (3DGS) 头像</h2>
+<p>NeRF 的致命弱点是慢（推理可能需要 500ms/帧）。2023 年横空出世的 3DGS 将渲染速度提升到了 100fps+，迅速成为主流。</p>
+<h3 id="1441-3dgs">14.4.1 3DGS 原理速通</h3>
+<p>它不再是连续的场，而是由数万个离散的<strong>3D 高斯椭球</strong>组成。每个高斯球携带：</p>
+<ul>
+<li><strong>位置 (Mean)</strong> $\mu$</li>
+<li><strong>协方差矩阵 (Covariance)</strong> $\Sigma$（决定形状：长条、扁平、圆球）</li>
+<li><strong>不透明度 (Opacity)</strong> $\alpha$</li>
+<li><strong>颜色 (Spherical Harmonics)</strong> $c$</li>
+</ul>
+<p><strong>渲染</strong>：将 3D 椭球投影到 2D 屏幕平面（Splatting），然后进行快速的 $\alpha$-blending 排序与合成。</p>
+<h3 id="1442-3dgs">14.4.2 驱动 3DGS：让椭球动起来</h3>
+<p>与 NeRF 类似，我们需要让这些静态的高斯球随表情运动。</p>
+<p><strong>主流方案 A：绑定到 Mesh (Mesh-binding)</strong></p>
+<ol>
+<li>利用 FLAME/3DMM 模型。</li>
+<li>将每个高斯球“绑定”在 3DMM 网格的三角形面上（重心坐标）。</li>
+<li><strong>驱动时</strong>：<ul>
+<li>3DMM 根据表情变形。</li>
+<li>计算三角形的变换矩阵（旋转/拉伸）。</li>
+<li>将变换应用到附着的高斯球上（位置随动，协方差矩阵随之旋转缩放）。</li>
+</ul>
+</li>
+<li><strong>优点</strong>：非常稳定，不容易出现脸崩。</li>
+<li><strong>缺点</strong>：受限于 3DMM 的几何，很难表达 3DMM 没有的部分（如长发、大胡子）。</li>
+</ol>
+<p><strong>主流方案 B：纯神经变形 (Neural Deformation)</strong></p>
+<ol>
+<li>不依赖 Mesh，直接训练一个 Deformation MLP。</li>
+<li>输入：高斯球的初始位置 $x_{init}$ + 表情系数。</li>
+<li>输出：位置偏移 $\Delta x$、旋转偏移 $\Delta r$、缩放偏移 $\Delta s$。</li>
+<li><strong>优点</strong>：可以表达任意拓扑变化。</li>
+<li><strong>缺点</strong>：训练难，容易过拟合。</li>
+</ol>
+<hr />
+<h2 id="145-head-torso-separation">14.5 躯干与背景的处理 (Head-Torso Separation)</h2>
+<p>做 Talking Head 最容易被忽视的问题：<strong>头动了，身子怎么办？</strong></p>
+<h3 id="_1">问题现象</h3>
+<p>如果你把整个人（头+上半身）放在一个 NeRF 里训练：</p>
+<ul>
+<li>当头转动时，肩膀可能会跟着头一起旋转（身体像纸片一样被扯动）。</li>
+<li>或者脖子处出现断裂、模糊。</li>
+</ul>
+<h3 id="dual-field">解决方案：双放射场 (Dual-Field)</h3>
+<p>将场景拆分为两个独立的 NeRF/3DGS：</p>
+<ol>
+<li><strong>Head NeRF</strong>：<ul>
+<li>附着在头部坐标系上。</li>
+<li>随着头部姿态 $R_{head}, T_{head}$ 移动。</li>
+</ul>
+</li>
+<li><strong>Torso NeRF</strong>：<ul>
+<li>附着在躯干坐标系上（通常假设躯干不动，或仅有微小呼吸动）。</li>
+<li><strong>关键点</strong>：躯干的渲染需要依赖头部姿态来处理遮挡关系，并驱动脖子处的变形。</li>
+</ul>
+</li>
+</ol>
+<p><strong>渲染合成</strong>：
+$$ C_{final} = C_{head} + (1 - \alpha_{head}) \cdot C_{torso} + (1 - \alpha_{head} - \alpha_{torso}) \cdot C_{bg} $$
+<em>(注：实际 NeRF 合成是在 Ray Marching 过程中分段积分，而不是简单的图层叠加，否则深度关系会错乱。)</em></p>
+<hr />
+<h2 id="146-hybrid">14.6 混合方法 (Hybrid)：工业界的折衷</h2>
+<p>在手机端或网页端，纯 NeRF 跑不动，3DGS 显存占用大。混合方法是很好的妥协。</p>
+<h3 id="1461-neural-texture">14.6.1 Neural Texture (神经纹理)</h3>
+<ul>
+<li><strong>几何</strong>：使用标准的 3DMM Mesh（低模）。</li>
+<li><strong>纹理</strong>：UV 贴图上存储的不是 RGB，而是 16 通道的高维特征向量。</li>
+<li><strong>渲染</strong>：<ol>
+<li>光栅化 Mesh，得到屏幕空间的 Feature Map。</li>
+<li>通过一个轻量级 CNN（类似 UNet），将 Feature Map 解码为 RGB 图像。</li>
+</ol>
+</li>
+<li><strong>优势</strong>：利用了图形学的管线，速度极快，且很容易控制表情（控制 Mesh 即可）。CNN 负责修补 Mesh 的棱角和光照细节。</li>
+</ul>
+<hr />
+<h2 id="147-gotchas">14.7 常见陷阱与调试指南 (Gotchas)</h2>
+<h3 id="1">1. 训练数据中的“眼球抖动”</h3>
+<ul>
+<li><strong>现象</strong>：数字人说话时，眼球会不自然地高频震颤。</li>
+<li><strong>原因</strong>：NeRF 试图拟合每一帧的微小差异。如果训练数据中有几帧 Landmark 检测不准，导致头部姿态估计有抖动，NeRF 会认为是“头没动，眼球在动”，从而强行把眼球移位。</li>
+<li><strong>Fix</strong>：<ul>
+<li><strong>姿态平滑</strong>：在预处理阶段，对计算出的 Camera Pose 进行平滑滤波（参考 Ch.6）。</li>
+<li><strong>姿态优化 (Pose Refinement)</strong>：在训练 NeRF 时，不仅优化网络参数，也把 Camera Pose 当作可优化变量微调（BARF 策略）。</li>
+</ul>
+</li>
+</ul>
+<h3 id="2">2. 嘴巴里的“黑洞”或“獠牙”</h3>
+<ul>
+<li><strong>现象</strong>：张嘴时，口腔内部漆黑一片，或者牙齿纹理拉伸严重。</li>
+<li><strong>原因</strong>：<ul>
+<li>训练数据缺乏张嘴样本（闭嘴说话）。</li>
+<li>3DMM 对口腔内部没有建模，导致 Deformation 引导失效。</li>
+</ul>
+</li>
+<li><strong>Fix</strong>：<ul>
+<li><strong>数据工程</strong>：强制要求演员在采集时做夸张的张嘴运动（AEIOU 发音）。</li>
+<li><strong>Mouth Mask</strong>：在 Loss 计算时，给嘴部区域更高的权重（Mouth-weighted Loss）。</li>
+</ul>
+</li>
+</ul>
+<h3 id="3-background-drift">3. 背景游离 (Background Drift)</h3>
+<ul>
+<li><strong>现象</strong>：人头动的时候，背后的墙壁也跟着微动。</li>
+<li><strong>Fix</strong>：必须使用分割蒙版（Segmentation Mask）。在计算 Loss 时，如果光线射向背景区域，强制 $Torso/Head$ 的密度 $\sigma=0$，只允许 Background NeRF 产生密度。</li>
+</ul>
+<h3 id="4-the-paper-view-problem">4. 只有正脸清晰 (The "Paper View" Problem)</h3>
+<ul>
+<li><strong>现象</strong>：正脸看着很棒，头一转侧面就糊了。</li>
+<li><strong>原因</strong>：单目视频训练的通病。网络学不到深度，只学到了图像恢复。</li>
+<li><strong>Fix</strong>：无解的物理限制。只能通过添加正则项（Regularization）缓解，或者使用预训练的深度图（Depth Estimation）作为监督信号，强迫网络学习正确的几何。</li>
+</ul>
+<hr />
+<h2 id="148">14.8 本章小结</h2>
+<ol>
+<li><strong>范式转移</strong>：我们不再“建模”人脸，而是“训练”人脸。</li>
+<li><strong>核心架构</strong>：<strong>Canonical Space</strong>（存记忆）+ <strong>Deformation Field</strong>（管运动）是动态 NeRF/3DGS 的基石。</li>
+<li><strong>工程落地</strong>：<ul>
+<li>追求质量选 NeRF (Instant-NGP based)。</li>
+<li>追求速度选 3DGS。</li>
+<li>追求低算力兼容选 Neural Texture。</li>
+</ul>
+</li>
+<li><strong>数据为王</strong>：姿态估计的准确性、表情覆盖的丰富度，比网络结构微调更重要。</li>
+</ol>
+<hr />
+<h2 id="149">14.9 练习题</h2>
+<h3 id="_2">基础题</h3>
+<ol>
+<li><strong>坐标变换</strong>：假设你有一个头部姿态矩阵 $T_{pose}$ (4x4)。在 NeRF 的 Ray Marching 中，你是变换光线 $\mathbf{r}$，还是变换采样点 $\mathbf{x}$？这就导致了 View Direction $\mathbf{d}$ 需不需要变换？<ul>
+<li><em>Hint: 相对运动原理。</em></li>
+</ul>
+</li>
+<li><strong>3DGS 属性</strong>：一个高斯球如果 $\Sigma$（协方差）的一个轴极小，另外两个轴大，它看起来像什么？这对模拟头发有什么好处？<ul>
+<li><em>Hint: 几何形状直觉。</em></li>
+</ul>
+</li>
+<li><strong>条件输入</strong>：为什么我们通常不直接把音频信号（Audio waveform）输入给 NeRF，而是先经过一个 Audio Feature Extractor？<ul>
+<li><em>Hint: 维度、噪声与语义特征。</em></li>
+</ul>
+</li>
+</ol>
+<h3 id="_3">挑战题</h3>
+<ol start="4">
+<li><strong>变形场求导</strong>：在训练 Deformation NeRF 时，我们需要计算 Loss 对变形网络权重的梯度。这个梯度需要反向传播穿过 Canonical NeRF 吗？如果 Canonical NeRF 也是随机初始化的，这会带来什么训练不稳定性？<ul>
+<li><em>Hint: 梯度流与“共同进化”问题。</em></li>
+</ul>
+</li>
+<li><strong>表情解耦</strong>：如果你训练了一个人脸 NeRF，发现改变表情代码（Expression Code）时，人的身份（Identity）好像也变了（脸型变了）。这是什么原因？如何设计 Loss 强制解耦？<ul>
+<li><em>Hint: 循环一致性 (Cycle Consistency) 或 3DMM 引导。</em></li>
+</ul>
+</li>
+<li><strong>超分辨率</strong>：NeRF 输出的分辨率受限于显存和采样数。设计一个 Pipeline，如何利用 GAN 或 Diffusion Model 对 NeRF 的渲染结果进行后处理增强？<ul>
+<li><em>Hint: Super-resolution module / Face Restoration (GFPGAN).</em></li>
+</ul>
+</li>
+</ol>
+<details>
+<summary>点击查看参考答案方向</summary>
+<ol>
+<li><strong>坐标变换</strong>：通常变换光线 $\mathbf{r}$ 到物体坐标系（Canonical Space 的逆变换）。$\mathbf{r}_{obj} = T_{pose}^{-1} \cdot \mathbf{r}_{world}$。光线原点 $\mathbf{o}$ 和方向 $\mathbf{d}$ 都要变。</li>
+<li><strong>3DGS 形状</strong>：一个轴极小，另外两个轴大，就是一个“薄片”或“圆盘”。这对模拟头发（扁平的面片）或叶子非常有效，且比 Mesh 面片边缘更柔和。</li>
+<li><strong>音频特征</strong>：原始波形包含太多噪声和非语义信息。我们需要提取与口型相关的特征（如 Phonemes 或 Visemes 相关性高的特征）。这也是为了压缩维度，让网络更容易收敛。</li>
+<li><strong>变形场求导</strong>：是的，梯度必须穿过 Canonical NeRF：$\frac{\partial L}{\partial \theta_{def}} = \frac{\partial L}{\partial C} \cdot \frac{\partial C}{\partial x_{can}} \cdot \frac{\partial x_{can}}{\partial \theta_{def}}$。如果 Canonical NeRF 是一团乱麻，$\frac{\partial C}{\partial x_{can}}$（空间梯度）就是噪声，导致变形网络学不到正确的方向。<strong>解决</strong>：通常先预热（Warm-up）Canonical NeRF 为一个粗糙的球或脸，或者从一开始就加入几何正则。</li>
+<li><strong>解耦</strong>：因为表情代码和变形场可能“作弊”，通过变形来改变脸型。<strong>解决</strong>：1) 限制变形场的频率（不能做大幅度低频变形）；2) 引入 Identity Loss，确保渲染图的 Face ID 向量不变。</li>
+<li><strong>超分</strong>：NeRF 渲染低分辨率（如 256x256） -&gt; 图像空间超分网络（CNN/GAN） -&gt; 512x512。<strong>关键</strong>：把 NeRF 渲染的 Feature Map 或 Depth Map 也作为超分网络的输入，提供几何指导，防止超分产生幻觉。</li>
+</ol>
+</details>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter13.html" class="nav-link prev">← Chapter 13：图像到视频的 Talking Head 方法</a><a href="chapter15.html" class="nav-link next">Chapter 15: 数据集、评测指标与工程化部署 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

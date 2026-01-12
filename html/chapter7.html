@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>Chapter 7: 3DMM 拟合（经典优化路线）</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">3DMM / Blendshape / Talking Head 中文 Markdown 教程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 1：全景概览与路线图</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 2：数学与几何基础 (The Engine Room)</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 3: 3D 人脸与 3DMM 基础</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 4: 3DMM 参数化细节：解构数字人脸](chapter4.md)</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 5] 人脸检测、关键点与跟踪</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 6：相机模型与头部姿态估计](chapter6.md)</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 7: 3DMM 拟合（经典优化路线）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 8: 3DMM 拟合（深度学习路线）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 9: 纹理、光照与可微渲染</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 10：Blendshape 系统基础与资产制作</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 11: Blendshape 求解与面部驱动</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 12：语音驱动口型 (Audio-driven Lip Sync)</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 13：图像到视频的 Talking Head 方法</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 14] 神经渲染头像 (NeRF / 3D Gaussian / Hybrid)</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 15: 数据集、评测指标与工程化部署</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 16: 进阶专题与前沿趋势</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="chapter-7-3dmm">Chapter 7: 3DMM 拟合（经典优化路线）</h1>
+<h2 id="1">1. 开篇：从“生成”到“逆向”的跨越</h2>
+<p>在前面的章节中，我们已经构建了 3DMM 的正向通路：给定一组参数（形状 $\alpha$、表情 $\beta$、姿态 $R, t$、光照 $L$），我们可以通过图形学管线渲染出一张人脸图像。这是一条确定的、单向的“生成之路”。</p>
+<p>本章，我们将掉转车头，踏上<strong>逆向渲染（Inverse Rendering）</strong>的旅程。
+给定一张普通的单目 RGB 照片（即我们在现实世界中获得的“观测值”），我们的目标是反推出那组能够生成这张照片的“上帝参数”。</p>
+<p>这不是一个简单的查表过程，而是一个复杂的<strong>非线性最小二乘（Non-linear Least Squares）</strong>优化问题。这就像是破案：你只看到了案发现场（照片），需要通过蛛丝马迹推理出作案过程（参数）。掌握这一章，你将理解计算机视觉中经典的 <strong>Analysis-by-Synthesis（合成分析法）</strong> 范式，这是连接 2D 图像与 3D 世界最重要的桥梁。</p>
+<h3 id="_1">本章学习目标</h3>
+<ol>
+<li><strong>理解数学本质</strong>：如何构建包含数据项（Data Term）和先验项（Prior Term）的能量函数。</li>
+<li><strong>掌握核心策略</strong>：为什么不能一步到位？如何设计从 Sparse（稀疏关键点）到 Dense（稠密像素）的分层优化调度（Scheduling）。</li>
+<li><strong>攻克难点</strong>：理解光照与纹理的“歧义性”（Ambiguity），以及如何利用统计先验解决它。</li>
+<li><strong>工程落地</strong>：学会处理遮挡、轮廓点漂移等实际工程中的拦路虎。</li>
+</ol>
+<hr />
+<h2 id="2">2. 核心论述：拟合的艺术与工程</h2>
+<h3 id="21-analysis-by-synthesis-abs">2.1 核心范式：Analysis-by-Synthesis (AbS)</h3>
+<p>经典拟合的核心思想非常直观：<strong>“既然我有了生成器，我就不断调整参数，直到我生成的假图和真实照片看起来一模一样。”</strong></p>
+<p>这个过程是一个闭环的迭代循环，我们可以用下面的 ASCII 流程图来描述这个“反馈控制系统”：</p>
+<div class="codehilite"><pre><span></span><code>       输入图像 (Target Image)
+              │
+              ▼
+    ┌──────────────────────────┐     初始猜测 (Guess)
+    │   计算误差 (Loss/Energy) │ ◀ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐
+    └─────────────┬────────────┘                    │
+                  │ Residuals (残差)                │
+                  ▼                                 │
+    ┌──────────────────────────┐                    │
+    │   优化器 (Optimizer)     │ ▶ 计算梯度 (Jacobian)
+    │ (LM / Gauss-Newton)      │ ▶ 更新参数 (Delta)  │
+    └─────────────┬────────────┘                    │
+                  │ 新参数 θ (Pose, Shape, Expr...)  │
+                  ▼                                 │
+    ┌──────────────────────────┐                    │
+    │   3DMM 生成 (Generator)  │                    │
+    │  V = S_avg + S_id + S_exp│                    │
+    └─────────────┬────────────┘                    │
+                  │ 3D Mesh (Vertices)              │
+                  ▼                                 │
+    ┌──────────────────────────┐                    │
+    │   可微渲染 (Rendering)   │ ───────────────────┘
+    │  Rasterization / Project │
+    └──────────────────────────┘
+</code></pre></div>
+
+<p>我们的终极目标是找到一组参数 $\theta$，最小化能量函数 $E(\theta)$：</p>
+<p>$$ E(\theta) = E_{landmark} + w_{photo} \cdot E_{photo} + w_{reg} \cdot E_{reg} $$
+其中：</p>
+<ul>
+<li><strong>$E_{landmark}$ (几何误差)</strong>：保证脸对得准（位置、轮廓、五官）。</li>
+<li><strong>$E_{photo}$ (光度误差)</strong>：保证脸长得像（肤色、光照、细节）。</li>
+<li><strong>$E_{reg}$ (正则化项)</strong>：保证脸是人脸（符合统计分布）。</li>
+</ul>
+<h3 id="22-sparse-fitting">2.2 第一阶段：稀疏关键点拟合 (Sparse Fitting)</h3>
+<p>在优化的起点，我们通常只有一张图和一个人脸检测框。如果直接比较像素颜色，因为初始化的脸可能完全没对准，像素差会极其巨大且梯度方向混乱（比如把黑头发去匹配白皮肤）。</p>
+<p><strong>Rule of Thumb 1：先对齐骨架（几何），再填充血肉（纹理）。</strong></p>
+<p>我们首先依赖 2D 人脸关键点（Landmarks, 通常为 68 点或 106 点）。这一阶段的目标函数是最小化<strong>投影点与检测点</strong>的距离。</p>
+<h4 id="221-stagewise-optimization">2.2.1 关键点的分步优化策略 (Stagewise Optimization)</h4>
+<p>即使只看关键点，也不能一次性优化所有参数。由于问题的非凸性，我们需要小心翼翼地引导优化器进入“凸盆地”。</p>
+<ol>
+<li>
+<p><strong>Step 1: 刚性对齐 (Rigid Alignment / Pose Only)</strong></p>
+<ul>
+<li><strong>锁定</strong>：$\alpha$ (Shape), $\beta$ (Expr) 设为 0。</li>
+<li><strong>优化</strong>：$R$ (旋转), $t$ (平移), $s$ (缩放)。</li>
+<li><strong>目的</strong>：把“平均脸”面具搬运到图像中人脸的大致位置。这通常可以通过解一个 PnP (Perspective-n-Point) 问题获得高质量的初值。</li>
+</ul>
+</li>
+<li>
+<p><strong>Step 2: 身份形状拟合 (Identity Fitting)</strong></p>
+<ul>
+<li><strong>锁定</strong>：$\beta$ (Expr)。</li>
+<li><strong>优化</strong>：$\alpha$ (Shape) + $R, t, s$。</li>
+<li><strong>目的</strong>：调整脸的宽窄、下巴的圆尖、眼睛的间距。此时模型仍是“扑克脸”。</li>
+</ul>
+</li>
+<li>
+<p><strong>Step 3: 表情拟合 (Expression Fitting)</strong></p>
+<ul>
+<li><strong>放开</strong>：$\beta$ (Expr) + $\alpha$ + $R, t, s$。</li>
+<li><strong>目的</strong>：配合嘴角的上扬、眉毛的挑动。</li>
+<li><strong>注意</strong>：这时候如果 Pose 还没有对准，表情参数可能会被错误地拉扯（例如用张嘴来弥补下巴位置的误差），所以通常会给予 Pose 更大的自由度或持续微调。</li>
+</ul>
+</li>
+</ol>
+<h4 id="222-contour-problem">2.2.2 轮廓点的特殊处理 (Contour Problem)</h4>
+<p>五官（眼角、鼻尖）在 3D 模型上的索引是固定的。但<strong>脸部轮廓（下颌线）</strong>不是！
+当你转头时，图像上看到的“脸边缘”在 3D 模型上对应的顶点是会变化的。如果你把 2D 轮廓点强行绑定到 3D 模型的一组固定顶点上，当你侧脸时，模型会被强行拉伸变形。</p>
+<ul>
+<li><strong>解决方案</strong>：动态轮廓对应（Dynamic Contour Correspondence）。在每次迭代中，根据当前 Pose 重新计算 3D 模型的边缘顶点，并将其更新为目标点。</li>
+</ul>
+<h3 id="23-dense-photometric-fitting">2.3 第二阶段：稠密光度拟合 (Dense Photometric Fitting)</h3>
+<p>关键点对齐后，网格已经“贴”在脸上了。但它只有几十个约束点，脸颊、额头等大面积区域是失控的。此时引入光度误差（Photometric Loss）。
+$$ E_{photo} = \sum_{p \in \mathcal{M}} || I_{input}(p) - I_{render}(p, \theta) ||^2 $$
+这里 $\mathcal{M}$ 是人脸区域的掩码（Mask）。</p>
+<h4 id="231-spherical-harmonics-sh">2.3.1 光照模型与球谐 (Spherical Harmonics, SH)</h4>
+<p>为了计算 $I_{render}$，我们需要模拟光照。经典方法通常使用 <strong>SH Lighting</strong>，因为它计算极快且参数少（通常 27 个参数：9 个系数 $\times$ RGB 3通道）。</p>
+<ul>
+<li>它假设环境光是低频的（柔和的），无法模拟硬阴影，但对于人脸重建通常足够。</li>
+<li>在优化中，我们同时求解 SH 系数。</li>
+</ul>
+<h4 id="232-ambiguity">2.3.2 颜色与纹理的“跷跷板” (Ambiguity)</h4>
+<p>这是本章最难理解的概念：<strong>Ill-posedness (不适定性)</strong>。
+当你看到像素是“深黄色”时，它是因为：</p>
+<ol>
+<li>皮肤本来就是深黄色（Albedo）？</li>
+<li>皮肤是白色的，但光照是黄色的（Lighting）？</li>
+<li>皮肤是白色的，光照是白色的，但法线朝向背光处变暗了（Geometry）？</li>
+</ol>
+<p>数学上：$I \approx \text{Albedo} \times (\text{Normal} \cdot \text{Light})$。
+如果不加约束，优化器会“偷懒”。比如它可能把纹理图直接画成输入照片的样子（把阴影、高光都画在纹理上），然后把光照设为全白平面光。这叫 <strong>Texture Bake-in</strong>，是我们极力避免的，因为这样的模型一旦转动或换光照就会露馅。</p>
+<p><strong>解决方案</strong>：</p>
+<ul>
+<li><strong>Albedo 先验</strong>：约束纹理参数 $\delta_{tex}$ 不能偏离统计均值太远。</li>
+<li><strong>光照正则</strong>：约束 SH 光照不能太诡异（比如不能是负光）。</li>
+<li><strong>灰度假设</strong>：有时假设色度（Chroma）主要来自 Albedo，而明度（Intensity）变化主要来自 Shading。</li>
+</ul>
+<h3 id="24-regularization">2.4 正则化 (Regularization)：为了“像个人”</h3>
+<p>优化器是贪婪的，它不在乎生成的模型像不像人，只在乎误差小不小。
+3DMM 的 PCA 系数 $\alpha_i$ 服从标准正态分布 $\mathcal{N}(0, \sigma_i^2)$。根据最大后验概率（MAP），我们需要最小化：
+$$ E_{reg} = \sum_{i} \frac{\alpha_i^2}{\sigma_{\alpha, i}^2} + w_{\beta} \sum_{j} |\beta_j|^2 $$</p>
+<p><strong>直觉理解</strong>：</p>
+<ul>
+<li>这个项就像一根弹簧，把参数拉向 0（平均脸）。</li>
+<li>分母 $\sigma^2$ 很重要：主要的主成分（方差大，控制脸整体宽窄）允许变化大一些；越靠后的主成分（方差小，控制噪声级细节）被锁得越死。</li>
+<li>如果没有这一项，面对遮挡（如手挡脸），模型会把脸颊凹陷进去以躲避遮挡物带来的颜色误差，变成“怪物脸”。</li>
+</ul>
+<h3 id="25">2.5 优化器的选择</h3>
+<p>为什么不能用深度学习常用的 SGD/Adam？</p>
+<ul>
+<li>SGD 在这种参数耦合极强、峡谷状的 Loss 曲面上收敛极慢，且容易震荡。</li>
+<li><strong>Levenberg-Marquardt (LM)</strong> 是这类问题的标准解法。它利用了二阶信息（Hessian 矩阵的近似），在误差大时表现像梯度下降（稳），在误差小时表现像高斯-牛顿（快）。</li>
+</ul>
+<p><strong>Rule of Thumb 2：</strong> 在工程实现中，如果不想手写 LM 求解器，推荐使用 <code>Ceres Solver</code> (C++) 或 <code>scipy.optimize.least_squares</code> (Python)。不要尝试用 PyTorch 的 Adam 去解经典拟合问题，除非你在做 Analysis-by-Synthesis 的深度学习网络训练。</p>
+<hr />
+<h2 id="3">3. 本章小结</h2>
+<ol>
+<li><strong>分而治之</strong>：拟合不是一蹴而就的。标准的工业级流程是：<strong>PnP 初始化 -&gt; 刚性对齐 -&gt; 形状拟合 -&gt; 表情拟合 -&gt; 纹理/光照精修</strong>。</li>
+<li><strong>能量竞争</strong>：最终结果是 Data Term（拉向图像）和 Prior Term（拉向平均脸）博弈的平衡点。正则化权重 $\lambda$ 的调节是一门玄学也是一门艺术。</li>
+<li><strong>歧义性</strong>：单图重建永远存在尺度歧义（大小 vs 距离）和颜色歧义（纹理 vs 光照），必须依赖 3DMM 的统计先验来打破僵局。</li>
+<li><strong>动态轮廓</strong>：不要把 2D 轮廓点死板地对应到 3D 索引，这是侧脸拟合失败的常见原因。</li>
+</ol>
+<hr />
+<h2 id="4">4. 练习题</h2>
+<h3 id="50">基础题 (50%)</h3>
+<ol>
+<li>
+<p><strong>参数计数</strong>：构建一个拟合系统。Pose (6DOF), Shape (199维), Expression (50维), SH Lighting (3阶 RGB), Camera Focal Length (1维)。请问优化器总共需要求解多少个标量变量？
+    &gt; <em>Hint: 3阶SH有多少个系数？注意RGB通道。</em></p>
+</li>
+<li>
+<p><strong>正则化的直觉</strong>：在拟合过程中，如果你发现生成的 3D 面部网格表面非常粗糙、坑坑洼洼，像月球表面一样。请问这通常是 $E_{reg}$ 的权重太大还是太小？为什么？
+    &gt; <em>Hint: PCA 靠后的分量通常控制什么频率的信息？</em></p>
+</li>
+<li>
+<p><strong>坐标系陷阱</strong>：在使用 PnP 求解初始姿态时，输入的 2D 点坐标原点通常在哪里？这与你的渲染器（如 OpenGL）的视口坐标系原点一致吗？
+    &gt; <em>Hint: 图像坐标系通常在左上角，NDC 或 Screen Space 可能在中心或左下角。</em></p>
+</li>
+</ol>
+<h3 id="50_1">挑战题 (50%)</h3>
+<ol start="4">
+<li>
+<p><strong>光照与纹理的解耦</strong>：假设输入一张脸被红光照射的照片。如果你的拟合系统没有加任何颜色约束，最终得到的 3D 模型在白光下渲染会是什么颜色？如何修改 Loss 函数来强迫模型学习到“白皮肤+红光”而不是“红皮肤+白光”？
+    &gt; <em>Hint: 思考 Albedo 的统计分布（人脸肤色先验）或色度约束。</em></p>
+</li>
+<li>
+<p><strong>遮挡处理 (Occlusion Handling)</strong>：如果在稠密光度拟合阶段，人物戴着墨镜。
+    (a) 简单的 L2 Loss 会导致眼部区域发生什么几何形变？
+    (b) 请设计一种基于“残差图 (Residual Map)”的迭代策略来自动解决这个问题。
+    &gt; <em>Hint: 如果某像素误差极大，它大概率是遮挡，下一轮该怎么对待它？</em></p>
+</li>
+<li>
+<p><strong>梯度流 (Gradient Flow)</strong>：考虑几何误差 $E = || P(R \cdot (S_{avg} + \alpha \cdot B_{id}) + t) - U ||^2$。
+    请描述当你更新形状参数 $\alpha$ 时，梯度是如何反向传播的？如果 $R$（旋转）是一个把脸背过去的矩阵（旋转 180 度），$\alpha$ 的梯度会受到什么影响？
+    &gt; <em>Hint: 链式法则 $\partial E / \partial \alpha = ...$，思考旋转矩阵如何作用于法线或可见性。</em></p>
+</li>
+</ol>
+<details>
+<summary>点击查看答案解析</summary>
+<ol>
+<li>
+<p><strong>答案</strong>：</p>
+<ul>
+<li>Pose: 6 (3 rot + 3 trans)</li>
+<li>Shape: 199</li>
+<li>Expr: 50</li>
+<li>SH Light: 3阶通常指 (l=0,1,2)，系数个数为 $(2+1)^2 = 9$。RGB 3通道，所以是 $9 \times 3 = 27$。</li>
+<li>Camera: 1</li>
+<li><strong>Total</strong>: 6 + 199 + 50 + 27 + 1 = <strong>283</strong>。</li>
+</ul>
+</li>
+<li>
+<p><strong>答案</strong>：</p>
+<ul>
+<li><strong>权重太小</strong>。</li>
+<li><strong>原因</strong>：PCA 靠后的分量（高频分量）对应的特征值 $\sigma^2$ 很小。如果不加正则化或正则化太弱，优化器会随意放大这些高频分量来迎合图像上的噪声或微小误差，导致网格表面出现高频抖动（坑洼）。正则化项 $\alpha^2/\sigma^2$ 会严厉惩罚这些高频系数的非零值。</li>
+</ul>
+</li>
+<li>
+<p><strong>答案</strong>：</p>
+<ul>
+<li>图像坐标系原点通常在<strong>左上角</strong> (0,0)，Y轴向下。</li>
+<li>OpenGL 渲染管线的 NDC 坐标系原点在<strong>屏幕中心</strong>，且纹理坐标系往往 Y 轴向上（左下角为 0,0）。</li>
+<li><strong>后果</strong>：如果不做转换，PnP 解出的 $t_y$ 会反向，或者物体渲染在屏幕外。必须进行归一化坐标转换。</li>
+</ul>
+</li>
+<li>
+<p><strong>答案</strong>：</p>
+<ul>
+<li><strong>结果</strong>：模型会变成“红皮肤 + 白光”。因为这种解释也能完美重建原图，且数学上往往更简单（Albedo直接吸收颜色）。</li>
+<li><strong>解决</strong>：<ol>
+<li>引入 <strong>Skin Color Prior</strong>：在 Loss 中加入一项，惩罚 Albedo 均值偏离“常见肤色分布”的距离。</li>
+<li><strong>Gray Light Assumption</strong>：约束光照颜色倾向于白色，或者约束光照颜色与环境背景色一致。</li>
+</ol>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>答案</strong>：</p>
+<ul>
+<li>(a) <strong>形变</strong>：眼部网格会向内凹陷，试图利用阴影（黑色）来模拟墨镜的黑色像素；或者纹理被“烤”成黑色。</li>
+<li>(b) <strong>策略</strong>：<strong>IRLS (Iteratively Reweighted Least Squares)</strong>。<ol>
+<li>计算当前残差 $r = |I_{ren} - I_{in}|$。</li>
+<li>设定阈值，对于 $r &gt; \text{threshold}$ 的像素，认为是被遮挡（Outlier）。</li>
+<li>生成一个权重 Mask，将遮挡区域权重设为 0。</li>
+<li>使用 Mask 进行下一轮优化。重复此过程。</li>
+</ol>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>答案</strong>：</p>
+<ul>
+<li><strong>传播路径</strong>：Loss $\to$ 2D投影点 $\to$ 3D变换后顶点 $\to$ 3D原始顶点 $\to$ Shape Basis $\to$ $\alpha$。</li>
+<li><strong>背对的影响</strong>：如果 $R$ 旋转了 180 度，面部背对相机。<ol>
+<li>如果是简单的点对点距离，梯度依然存在，会试图把“后脑勺”变形来匹配人脸特征（这很糟糕）。</li>
+<li>如果 Loss 考虑了<strong>可见性（Visibility/Z-buffer）</strong>，该顶点的可见性为 0，则梯度为 0，$\alpha$ 不会更新。这就是为什么初始化 Pose 必须大致正确的原因。</li>
+</ol>
+</li>
+</ul>
+</li>
+</ol>
+</details>
+<hr />
+<h2 id="5-gotchas">5. 常见陷阱与错误 (Gotchas)</h2>
+<h3 id="51-scale-ambiguity">5.1 尺度灾难 (Scale Ambiguity)</h3>
+<p><strong>现象</strong>：拟合出来的脸，形状是对的，但在 3D 空间里非常非常小（比如只有几毫米），且离相机极近。
+<strong>原因</strong>：透视投影中，$\text{ObjectSize} / \text{Distance} = \text{Constant}$。物体变小同时变近，在图像上看起来是一样的。
+<strong>技巧</strong>：</p>
+<ul>
+<li><strong>锁定尺度</strong>：不要优化 3DMM 的 Scaling 系数，或者将其强约束在 1.0 附近。</li>
+<li><strong>固定焦距</strong>：如果没有相机标定，固定一个长焦距（如 FOV 20度），只优化 $t_z$（平移深度）。</li>
+</ul>
+<h3 id="52-gimbal-lock">5.2 欧拉角的万向节死锁 (Gimbal Lock) 与不连续性</h3>
+<p><strong>现象</strong>：在优化 Pose 时，人脸突然发生剧烈翻转，或者在某个角度卡住优化不动。
+<strong>原因</strong>：使用欧拉角（Euler Angles）作为优化参数。欧拉角在某些角度会有奇异性，且具有周期性（0度和360度是同一个状态，但数值差很大，梯度极大）。
+<strong>技巧</strong>：</p>
+<ul>
+<li>在优化内部使用 <strong>轴角 (Axis-Angle/Rodrigues)</strong> 或 <strong>四元数 (Quaternion)</strong> 来参数化旋转。只有在最后输出时才转回欧拉角。</li>
+</ul>
+<h3 id="53">5.3 错误的初始化导致“局部极小值”</h3>
+<p><strong>现象</strong>：嘴巴已经对齐了，但整个脸是歪的；或者眉毛的位置靠“抬高额头”来凑，而不是靠“旋转头部”。
+<strong>原因</strong>：优化器陷入局部最优。例如，张嘴的表情可能和下巴拉长的形状在 2D 投影上看起来很像。
+<strong>调试</strong>：</p>
+<ul>
+<li><strong>Debug Visualization</strong>：在每一步迭代后，不仅要看叠加图，还要看<strong>侧视图</strong>。侧视图能一眼看出脸是不是被拉成了扁平或畸形。</li>
+<li>严格遵守 <strong>Pose First</strong> 原则。如果第一步 Pose 没对准（比如 IoU &lt; 0.5），后续的所有 Shape/Expr 优化都是在错误的基石上盖楼，必塌无疑。</li>
+</ul>
+<h3 id="54-texture-bleeding">5.4 边界伪影 (Texture Bleeding)</h3>
+<p><strong>现象</strong>：生成的纹理图上，嘴唇颜色染到了牙齿上，或者背景颜色染到了脸颊边缘。
+<strong>原因</strong>：在从图像采样纹理时，由于投影误差或离散化精度，UV 边界处的采样点落到了错误的区域。
+<strong>技巧</strong>：</p>
+<ul>
+<li>使用 <strong>UV Padding/Dilation</strong>。</li>
+<li>在采样时应用 <strong>Erosion (腐蚀)</strong> 操作收缩 Mask，只采样人脸中心区域的颜色，边缘区域靠纹理先验或插值填充。</li>
+</ul>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter6.html" class="nav-link prev">← [Chapter 6：相机模型与头部姿态估计](chapter6.md)</a><a href="chapter8.html" class="nav-link next">Chapter 8: 3DMM 拟合（深度学习路线） →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

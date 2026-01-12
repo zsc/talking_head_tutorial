@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>Chapter 13：图像到视频的 Talking Head 方法</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">3DMM / Blendshape / Talking Head 中文 Markdown 教程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 1：全景概览与路线图</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 2：数学与几何基础 (The Engine Room)</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 3: 3D 人脸与 3DMM 基础</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 4: 3DMM 参数化细节：解构数字人脸](chapter4.md)</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 5] 人脸检测、关键点与跟踪</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 6：相机模型与头部姿态估计](chapter6.md)</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 7: 3DMM 拟合（经典优化路线）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 8: 3DMM 拟合（深度学习路线）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 9: 纹理、光照与可微渲染</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 10：Blendshape 系统基础与资产制作</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 11: Blendshape 求解与面部驱动</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 12：语音驱动口型 (Audio-driven Lip Sync)</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 13：图像到视频的 Talking Head 方法</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 14] 神经渲染头像 (NeRF / 3D Gaussian / Hybrid)</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 15: 数据集、评测指标与工程化部署</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 16: 进阶专题与前沿趋势</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="chapter-13-talking-head">Chapter 13：图像到视频的 Talking Head 方法</h1>
+<h2 id="131">13.1 开篇与学习目标</h2>
+<p>在前面的章节中，我们通过 3DMM 和 Blendshape 实现了对面部几何的控制。然而，要生成一张<strong>照片级真实（Photorealistic）</strong>的人脸图像，纯图形学渲染往往面临巨大的挑战：皮肤的微观纹理、口腔内的湿润感、头发的物理运动以及复杂的环境光照，通常需要昂贵的资产制作和渲染算力。</p>
+<p><strong>Neural Talking Head（神经说话头）</strong> 技术提供了一条捷径：<strong>跳过复杂的 3D 纹理重建，直接在 2D 图像空间中合成视频。</strong></p>
+<p>本章将深入探讨 <strong>One-shot Talking Head Generation</strong>（单图驱动）技术。给定一张源图片（Source）和一个驱动信号（Driving，如视频或参数），我们的目标是生成一段既保留源图身份（Identity），又完美复现驱动动作（Motion）的视频。</p>
+<p><strong>学习目标：</strong></p>
+<ol>
+<li><strong>掌握核心范式</strong>：深入理解 <strong>Warping（变形）</strong> 与 <strong>Synthesis（合成）</strong> 两大流派的原理与权衡。</li>
+<li><strong>理解运动表征</strong>：从稀疏关键点（Landmarks）到稠密光流（Dense Flow），再到隐空间（Latent Code）的运动传递机制。</li>
+<li><strong>解决遮挡难题</strong>：学会如何处理“闭嘴变张嘴”、“侧脸变正脸”时的像素缺失问题（Inpainting）。</li>
+<li><strong>工程化实战技巧</strong>：掌握防止身份泄漏、背景稳定化、以及跨人脸驱动（Cross-identity Reenactment）的关键策略。</li>
+</ol>
+<hr />
+<h2 id="132">13.2 任务定义与核心挑战</h2>
+<h3 id="1321">13.2.1 输入输出形式化</h3>
+<p>该任务通常被定义为条件生成问题：
+$$ \hat{I}_t = G(I_s, D_t; \theta) $$</p>
+<ul>
+<li><strong>$I_s$ (Source Image)</strong>：提供外观（Appearance）、身份（Identity）、背景（Background）。</li>
+<li><strong>$D_t$ (Driving Signal)</strong>：提供姿态（Pose $\mathbf{R}, \mathbf{t}$）和表情（Expression $\delta$）。<ul>
+<li><em>Self-Reenactment</em>：$D_t$ 来自 $I_s$ 同一个人的视频（用于视频压缩/修复）。</li>
+<li><em>Cross-Reenactment</em>：$D_t$ 来自不同的人（换脸/驱动）。</li>
+</ul>
+</li>
+<li><strong>输出</strong>：第 $t$ 帧合成图像。</li>
+</ul>
+<h3 id="1322">13.2.2 三大核心挑战</h3>
+<p>在实现过程中，你将主要与以下三个“敌人”通过：</p>
+<ol>
+<li><strong>Identity Preservation（身份保持）</strong>：生成的脸不能长得像驱动者（Driver），必须像源图（Source）。</li>
+<li><strong>Texture Quality vs. Motion Blur（纹理质量）</strong>：大动作下像素容易糊成一团，或者牙齿纹理闪烁。</li>
+<li><strong>Dis-occlusion（去遮挡）</strong>：<ul>
+<li><em>显式遮挡</em>：手挡住了脸。</li>
+<li><em>隐式遮挡</em>：转头时脸颊边缘消失/出现，张嘴时口腔内部出现。</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h2 id="133-warping-based">13.3 范式一：基于变形的方法 (Warping-based)</h2>
+<p>这是目前工业界落地最广泛的方案（如 FOMM, LivePortrait），因为它<strong>计算快</strong>且<strong>纹理保真度极高</strong>。</p>
+<h3 id="1331">13.3.1 核心思想：搬运像素</h3>
+<p>与其让神经网络从零开始画出一张脸，不如告诉它：<strong>“把源图 $(x, y)$ 处的像素搬运到 $(x', y')$”</strong>。这个搬运的规则就是 <strong>Flow Field（光流场）</strong>。</p>
+<h3 id="1332-sparse-to-dense">13.3.2 稀疏到稠密的运动估计 (Sparse-to-Dense)</h3>
+<p>直接预测全图 $H \times W$ 个像素的位移太难。通常采用“关键点驱动”策略：</p>
+<ol>
+<li><strong>关键点检测</strong>：网络预测 $N$ 个关键点（可以是无监督学习到的 Jacobian 矩阵，也可以是 68 个 Face Landmark）。</li>
+<li><strong>运动场推断</strong>：<ul>
+<li>计算源图关键点 $K_s$ 和驱动关键点 $K_d$ 的位移。</li>
+<li>通过插值或 U-Net 扩散，将稀疏位移扩展为稠密变形场 $W \in \mathbb{R}^{H \times W \times 2}$。</li>
+</ul>
+</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="k">[Source Is]      [Driving Dt]</span>
+<span class="w">     </span><span class="na">|                |</span>
+<span class="w">     </span><span class="na">v                v</span>
+<span class="na">(Keypoints Ks)   (Keypoints Kd)</span>
+<span class="w">     </span><span class="na">|                |</span>
+<span class="w">     </span><span class="na">+-------+--------+</span>
+<span class="w">             </span><span class="na">| Δ (Displacement)</span>
+<span class="w">             </span><span class="na">v</span>
+<span class="w">   </span><span class="k">[ Motion Estimator (U-Net) ]</span>
+<span class="w">             </span><span class="na">|</span>
+<span class="w">             </span><span class="na">v</span>
+<span class="w">   </span><span class="k">[ Dense Flow Field (W) ] + [ Occlusion Mask (M) ]</span>
+</code></pre></div>
+
+<h3 id="1333-backward-warping">13.3.3 变形操作 (Backward Warping)</h3>
+<p>工程上通常使用 <strong>Backward Warping</strong>（反向变形）：对于输出图上的每个像素，去源图找它对应位置的像素值。利用双线性插值（Bilinear Interpolation）实现<strong>可微采样</strong>。</p>
+<h3 id="1334-occlusion-mask">13.3.4 遮挡掩码 (Occlusion Mask)</h3>
+<p>变形场只能“移动”像素，不能“创造”像素。</p>
+<ul>
+<li><strong>问题</strong>：当源图闭嘴，目标图张嘴时，嘴巴内部的像素在源图中不存在。如果强行 Warp，嘴唇的皮肤纹理会被拉伸填充整个口腔（Horror effect）。</li>
+<li><strong>解决</strong>：网络并行输出一个 Mask $M \in [0, 1]$。<ul>
+<li>$M \approx 1$：表示该区域像素来自源图（可见）。</li>
+<li>$M \approx 0$：表示该区域是“新出现”的（遮挡/空洞）。</li>
+<li>后续还需要一个 <strong>Inpainting Network</strong> 来填补 $M \approx 0$ 的区域。</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2 id="134-3d-3d-guided-warping">13.4 范式二：3D 引导的变形 (3D-Guided Warping)</h2>
+<p>纯 2D Warping 在处理 <strong>Out-of-plane Rotation（非平面旋转/大角度转头）</strong> 时非常脆弱，容易产生“毕加索式”的扭曲脸。<strong>3D-Aware</strong> 方法引入了深度或几何先验。</p>
+<h3 id="1341-depth-aware">13.4.1 引入深度 (Depth-Aware)</h3>
+<p>不直接在 2D 平面移动像素，而是先把图片“升维”：</p>
+<ol>
+<li>估计源图的深度图 $D_{source}$。</li>
+<li>构建点云：$P_{3D} = (u, v, D_{source}(u,v))$。</li>
+<li>应用驱动信号的 3D 变换矩阵：$P'_{3D} = \mathbf{R} \cdot P_{3D} + \mathbf{t}$。</li>
+<li>投影回 2D 平面，得到粗糙的 Flow。</li>
+</ol>
+<h3 id="1342-3dmm">13.4.2 3DMM 作为运动描述符</h3>
+<p>利用 Chapter 3-7 学到的 3DMM，我们可以把运动解耦得更干净：</p>
+<ul>
+<li><strong>源图</strong> $\rightarrow$ 提取 3DMM 参数 $(\alpha_s, \beta_s, \delta_s, \gamma_s, \mathbf{p}_s)$。</li>
+<li><strong>驱动</strong> $\rightarrow$ 提取 3DMM 参数 $(\mathbf{p}_d, \delta_d)$ (Pose &amp; Expression)。</li>
+<li><strong>重组</strong> $\rightarrow$ 混合参数 $(\alpha_s, \beta_s, \delta_d, \gamma_s, \mathbf{p}_d)$ 渲染出一种“Guidance Image”或“Flow Guidance”。</li>
+</ul>
+<blockquote>
+<p><strong>优势</strong>：3DMM 知道“右脸转过去会被鼻子挡住”，这是 2D 光流很难学到的物理常识。</p>
+</blockquote>
+<hr />
+<h2 id="135-synthesis-based">13.5 范式三：基于合成的方法 (Synthesis-based)</h2>
+<p>如果你追求极致的画质（如 4K 电影级），或者源图极其模糊需要“脑补”细节，Warping 可能不够用。这时需要 <strong>Generative Adversarial Networks (GANs)</strong> 或 <strong>Diffusion Models</strong>。</p>
+<h3 id="1351-stylegan">13.5.1 StyleGAN 的应用</h3>
+<p>利用预训练好的 StyleGAN (FFHQ 权重)：</p>
+<ol>
+<li><strong>Inversion (反演)</strong>：把源图 $I_s$ 映射到 Latent Space ($W+$ code)。</li>
+<li><strong>Navigation (游走)</strong>：训练一个 Mapping Network，把驱动信号（音频/Pose）转化为 Latent Code 的偏移量 $\Delta w$。</li>
+<li><strong>Generation</strong>：$I_{out} = \text{StyleGAN}(w + \Delta w)$。</li>
+</ol>
+<h3 id="1352">13.5.2 优缺点权衡</h3>
+<ul>
+<li><strong>优点</strong>：可以生成极其逼真的牙齿、舌头、眼神高光；支持极大的头部姿态变化。</li>
+<li><strong>缺点</strong>：<ul>
+<li><strong>Identity Drift</strong>：生成的人可能只有 90% 像源图。细微特征（如面部特殊的痣、皱纹）容易丢失。</li>
+<li><strong>背景抖动</strong>：GAN 生成整个图像，很难保持背景像素完全不动。</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2 id="136-the-secret-sauce">13.6 关键工程细节 (The Secret Sauce)</h2>
+<p>要做出商业可用的系统，仅有模型是不够的，以下 Trick 至关重要。</p>
+<h3 id="1361-relative-motion-transfer">13.6.1 相对运动传输 (Relative Motion Transfer)</h3>
+<p><strong>绝对坐标是万恶之源。</strong></p>
+<ul>
+<li><strong>错误做法</strong>：直接让源图的关键点移动到驱动图的关键点坐标。<ul>
+<li><em>结果</em>：如果驱动者是大长脸，源图是小圆脸，生成的脸会被强行拉长。</li>
+</ul>
+</li>
+<li><strong>正确做法</strong>：传输<strong>变化量</strong>。
+$$ x_{target} = x_{source} + (x_{driving}^{(t)} - x_{driving}^{(0)}) $$
+    并且需要加上尺度归一化（Scale Normalization），确保两者的运动幅度匹配。</li>
+</ul>
+<h3 id="1362-teeth-inpainting">13.6.2 口腔与牙齿的修复 (Teeth Inpainting)</h3>
+<p>Warping 方法的死穴是牙齿。</p>
+<ul>
+<li><strong>策略</strong>：在 Warping 网络之后，级联一个 <strong>Refinement Module</strong>（通常是类似 U-Net 的结构）。</li>
+<li><strong>训练技巧</strong>：在 Loss 函数中，对嘴部区域加权。可以使用 <strong>Mouth Discriminator</strong>，专门判别嘴巴是真是假，强迫网络生成清晰的牙齿缝隙，而不是白色色块。</li>
+</ul>
+<h3 id="1363-gaze-redirection">13.6.3 视线重定向 (Gaze Redirection)</h3>
+<p>很多模型生成的眼球是“死”的（随头转动，不看镜头）。</p>
+<ul>
+<li><strong>解决方案</strong>：将眼球的 Pitch/Yaw 作为独立的控制参数。</li>
+<li><strong>数据增强</strong>：在训练时，使用已有工具（如 Gaze360）提取视线标签作为监督信号。</li>
+</ul>
+<h3 id="1364-super-resolution">13.6.4 超分与人脸增强 (Super-Resolution)</h3>
+<p>网络生成的原始分辨率通常只有 256x256 或 512x512。</p>
+<ul>
+<li><strong>后处理流水线</strong>：
+    Talking Head Output $\rightarrow$ <strong>CodeFormer / GFP-GAN</strong> (人脸增强+去伪影) $\rightarrow$ <strong>Real-ESRGAN</strong> (背景超分) $\rightarrow$ Final 1080p Video。</li>
+</ul>
+<hr />
+<h2 id="137">13.7 本章小结</h2>
+<p>Talking Head 生成是从“物理重建”向“神经拟合”的范式转移。</p>
+<ol>
+<li><strong>Warping (变形)</strong> 是保真度的基石：它最大程度保留了源图的特征。</li>
+<li><strong>Inpainting (修补)</strong> 是完整性的保障：它负责幻构口腔、眼角等遮挡区域。</li>
+<li><strong>Relative Motion (相对运动)</strong> 是跨人脸驱动的数学基础。</li>
+<li><strong>3D Guidance (3D引导)</strong> 是解决大角度侧脸的关键。</li>
+</ol>
+<p><strong>Rule of Thumb (经验法则)</strong>：</p>
+<ul>
+<li><strong>实时通信/直播</strong>：首选 2D Warping (类 FOMM/LivePortrait)，延迟低，像本人。</li>
+<li><strong>离线内容创作</strong>：首选 3D-Guided Warping + GAN Refinement，追求动作幅度和画质。</li>
+<li><strong>艺术创作/复活</strong>：可以尝试纯 Generative 方法 (Diffusion/StyleGAN)，容忍一定的长相偏差以换取极致的细节。</li>
+</ul>
+<hr />
+<h2 id="138">13.8 练习题</h2>
+<h3 id="_1">基础题</h3>
+<ol>
+<li><strong>机制理解</strong>：在 Warping-based 方法中，如果去掉 <strong>Occlusion Mask</strong>，当人物做一个“闭嘴 $\rightarrow$ 大笑”的动作时，最终画面会出现什么具体的视觉瑕疵？为什么？</li>
+<li><strong>相对运动</strong>：设源图关键点为 $P_S$，驱动视频当前帧关键点为 $P_{D,t}$，第一帧为 $P_{D,0}$。解释公式 $P_{target} = P_S + (P_{D,t} - P_{D,0})$ 的几何含义。如果 $P_{D}$ 的人脸比 $P_S$ 大很多，这个公式会有什么问题？该如何修正？</li>
+<li><strong>驱动信号</strong>：相比于直接使用 RGB 视频作为驱动，使用 <strong>3DMM 参数序列</strong> 作为驱动信号有什么主要优势？（提示：考虑解耦）。</li>
+<li><strong>伪影分析</strong>：生成的视频中，人物的头发边缘和背景交界处出现了明显的模糊和拉扯（Ghosting artifacts）。这通常是哪个模块出了问题？列举一种缓解方案。</li>
+</ol>
+<h3 id="_2">挑战题</h3>
+<ol start="5">
+<li><strong>设计题：侧脸驱动正脸</strong>：源图是一张完全的侧脸（Profile view），驱动信号是一个正脸说话的视频。<ul>
+<li>单纯的 2D Warping 能成功吗？为什么？</li>
+<li>如果让你设计一个系统解决这个问题，你会引入什么额外的先验信息或模块？（Hint: 另外半张脸去哪找？）</li>
+</ul>
+</li>
+<li><strong>思考题：身份泄漏 (Identity Leakage)</strong>：<ul>
+<li>在训练 Talking Head 网络时，我们通常使用 Self-Reenactment（自己驱动自己）来构建 Loss，因为有 Ground Truth。</li>
+<li>但在推理时，我们做 Cross-Reenactment（A 驱动 B）。</li>
+<li>这种 Training-Inference 的差异（Gap）会导致什么后果？如何通过设计 Training Pipeline 来模拟推理时的差异？（Hint: Dropout, Augmentation）。</li>
+</ul>
+</li>
+<li><strong>3D 结合</strong>：如何利用 <strong>Z-buffer</strong> 或 <strong>Depth Map</strong> 来改进 Occlusion Mask 的生成？请写出简要的逻辑判断流程。</li>
+<li><strong>眼动解耦</strong>：设计一个 Loss Function，使得网络能够独立控制眼球的转动，而不改变头部的姿态。</li>
+</ol>
+<details>
+<summary>点击查看练习题提示与答案思路</summary>
+<p><strong>基础题思路：</strong></p>
+<ol>
+<li><strong>无 Mask 后果</strong>：嘴唇纹理被拉伸。原本上下嘴唇闭合的几个像素会被强行拉开，填满整个张开的口腔，看起来像嘴巴被胶水粘住拉丝了。</li>
+<li><strong>相对运动</strong>：含义是将驱动的“变化量”叠加到源图上。问题：幅度不匹配。修正：引入尺度因子 $s$，即 $P_S + s \cdot (P_{D,t} - P_{D,0})$，其中 $s$ 计算自两张脸 Bounding Box 的比例。</li>
+<li><strong>3DMM 优势</strong>：完全解耦。可以只取 Pose 和 Expression 参数，丢弃 Shape 参数，从而从根源上杜绝身份泄漏。且数据量极小（几百个 float）。</li>
+<li><strong>背景拉扯</strong>：运动估计不准，背景被误判为前景一起移动了。缓解：输入源图的 Segmentation Mask，强制背景区域的 Flow 为 0；或使用 Real-ESRGAN 对背景单独重绘。</li>
+</ol>
+<p><strong>挑战题思路：</strong></p>
+<ol start="5">
+<li><strong>侧脸驱动正脸</strong>：2D 必挂，因为源图根本没有另一半脸的纹理。解决：必须引入 Symmetry（对称先验，假设另一半脸是对称的）或 Generative Inpainting（让 GAN 脑补另一半脸）。通常需要先把侧脸“转正”生成一张正脸 UV 贴图。</li>
+<li><strong>训练推理 Gap</strong>：后果是网络学会了“死记硬背”绝对坐标，推理时 A 驱动 B 会把 B 的脸型变成 A。策略：训练时对驱动信号加入随机扰动（Random Perturbation），或者随机缩放驱动关键点，强迫网络学习“相对运动”而非“绝对位置”。</li>
+<li><strong>Z-buffer 判遮挡</strong>：<ul>
+<li>将源图 Warp 到目标视角。</li>
+<li>计算每个像素的新深度 $Z_{new}$。</li>
+<li>如果在同一 $(x,y)$ 坐标下，某像素的 $Z_{new}$ 显著大于该位置的最小深度（被挡住了），则 Mask 置 0。</li>
+</ul>
+</li>
+<li><strong>眼动 Loss</strong>：使用一个预训练的 Gaze Estimator 网络作为 Loss。
+    $L_{gaze} = || \text{Gaze}(I_{gen}) - \text{Gaze}_{target} ||^2$。同时冻结除眼球区域外的像素，防止脸部其他部位变形。</li>
+</ol>
+</details>
+<hr />
+<h2 id="139-gotchas">13.9 常见陷阱与错误 (Gotchas)</h2>
+<h3 id="1-teeth-flickering">1. 牙齿“鬼畜”闪烁 (Teeth Flickering)</h3>
+<ul>
+<li><strong>现象</strong>：每一帧牙齿的纹理都不一样，看起来像在闪光或变形。</li>
+<li><strong>原因</strong>：生成模型对每一帧独立处理，缺乏时序一致性（Temporal Consistency）。口腔内部是高频细节，GAN 很容易生成随机噪声。</li>
+<li><strong>Debug</strong>：<ul>
+<li>检查是否加入了 <strong>Temporal Discriminator</strong>（输入连续几帧）。</li>
+<li>尝试对 Landmark 中嘴巴的关键点做平滑滤波，有时候是驱动信号本身的抖动导致的。</li>
+</ul>
+</li>
+</ul>
+<h3 id="2-crop">2. 坐标系与 Crop 的噩梦</h3>
+<ul>
+<li><strong>现象</strong>：把一张生活照丢进去，生成的脸扭曲到了角落，或者完全崩坏。</li>
+<li><strong>原因</strong>：几乎所有 Talking Head 模型都假设输入图像是<strong>对齐（Aligned）</strong>的（例如：双眼水平，位于图像中心，脸部占比 60%）。</li>
+<li><strong>Rule of Thumb</strong>：<strong>永远不要直接把原图喂给网络。</strong><ol>
+<li>检测人脸 $\rightarrow$ 2. 计算仿射变换矩阵 $M$ 对齐到标准模板 $\rightarrow$ 3. Crop 出 512x512 $\rightarrow$ 4. 生成 $\rightarrow$ 5. 用 $M^{-1}$ 把生成结果贴回原图 (Paste Back)。</li>
+</ol>
+</li>
+</ul>
+<h3 id="3">3. 肩膀抖动与断层</h3>
+<ul>
+<li><strong>现象</strong>：头动了，脖子和肩膀没动，或者脖子像断了一样。</li>
+<li><strong>原因</strong>：许多模型只关注头部（Face region），忽略了 Torso（躯干）。</li>
+<li><strong>解决</strong>：<ul>
+<li>简单方案：只预测头部，将结果通过 mask 羽化融合回原图（此时头不能动太大）。</li>
+<li>进阶方案：使用 <strong>Torso-aware</strong> 的模型（如 LivePortrait），显式预测肩膀的运动场。</li>
+</ul>
+</li>
+</ul>
+<h3 id="4">4. 驱动视频的帧率陷阱</h3>
+<ul>
+<li><strong>现象</strong>：口型跟不上声音，或者动作看起来像慢动作/快进。</li>
+<li><strong>原因</strong>：源驱动视频是 30fps，推理渲染时假设是 25fps，或者音频特征提取的步长（Hop size）与视频帧率不匹配。</li>
+<li><strong>Checklist</strong>：确保音频特征（如 MFCC/Hubert）的时间戳与视频帧的 Timestamp 严格对齐。</li>
+</ul>
+<h3 id="5">5. 眨眼频率异常</h3>
+<ul>
+<li><strong>现象</strong>：生成的人很久不眨眼，或者疯狂眨眼。</li>
+<li><strong>原因</strong>：如果使用 3DMM 参数驱动，很多 3DMM 拟合算法（Fitting）对闭眼的拟合效果很差（因为眼皮纹理很难追踪），导致提取出的 Blink 参数不准。</li>
+<li><strong>技巧</strong>：在驱动信号处理阶段，检测并<strong>合成眨眼</strong>。如果检测到 eye aspect ratio &lt; 阈值，强制将眼皮参数设为闭合，而不是依赖有噪声的原始数据。</li>
+</ul>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter12.html" class="nav-link prev">← Chapter 12：语音驱动口型 (Audio-driven Lip Sync)</a><a href="chapter14.html" class="nav-link next">[Chapter 14] 神经渲染头像 (NeRF / 3D Gaussian / Hybrid) →</a></nav>
+        </main>
+    </div>
+</body>
+</html>
